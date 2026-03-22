@@ -37,7 +37,7 @@ export default function PostForm({ onPosted }: Props) {
       return
     }
 
-    onPosted(data as BuildLog)
+    onPosted({ ...(data as BuildLog), comment_count: 0, reaction_counts: {} })
     setName('')
     setDescription('')
     setProjectLink('')

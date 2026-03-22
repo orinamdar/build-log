@@ -6,11 +6,22 @@ export const revalidate = 0
 async function getPosts(): Promise<BuildLog[]> {
   const { data, error } = await supabase
     .from('build_logs')
-    .select('*')
+    .select('*, comments(count), reactions(emoji)')
     .order('created_at', { ascending: false })
 
   if (error) return []
-  return data as BuildLog[]
+
+  return (data as any[]).map((row) => {
+    const reaction_counts: Record<string, number> = {}
+    for (const r of row.reactions ?? []) {
+      reaction_counts[r.emoji] = (reaction_counts[r.emoji] ?? 0) + 1
+    }
+    return {
+      ...row,
+      comment_count: row.comments?.[0]?.count ?? 0,
+      reaction_counts,
+    }
+  }) as BuildLog[]
 }
 
 export default async function Page() {
